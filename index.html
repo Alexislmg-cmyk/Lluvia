@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Lluvia de Amor</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+// =================== SETUP ===================
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+// =================== FRASES ===================
+const phrases = [
+  "I love you bbe ♡",
+  "Te amo ♡",
+  "Siempre tú ♡",
+  "Mi amor ♡",
+  "Solo tú ♡",
+  "Eres mi todo ♡"
+];
+
+// =================== PARTÍCULAS TEXTO ===================
+const texts = [];
+
+function createText() {
+  const depth = Math.random(); // profundidad (0 fondo - 1 frente)
+  texts.push({
+    text: phrases[Math.floor(Math.random() * phrases.length)],
+    x: Math.random() * W,
+    y: -50,
+    speed: 0.3 + depth * 1.5,
+    size: 14 + depth * 30,
+    alpha: 0.15 + depth * 0.85,
+    blur: depth * 20,
+    depth
+  });
+}
+
+// =================== LOOP ===================
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+
+  // crear lluvia constante
+  if (Math.random() < 0.25) createText();
+
+  texts.forEach(t => {
+    ctx.font = `${t.size}px Arial`;
+    ctx.fillStyle = `rgba(180,220,255,${t.alpha})`;
+    ctx.shadowColor = "rgba(180,220,255,0.9)";
+    ctx.shadowBlur = t.blur;
+
+    ctx.fillText(t.text, t.x, t.y);
+    t.y += t.speed;
+  });
+
+  // limpiar fuera de pantalla
+  for (let i = texts.length - 1; i >= 0; i--) {
+    if (texts[i].y > H + 60) texts.splice(i, 1);
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
